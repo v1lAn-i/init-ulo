@@ -1,0 +1,19 @@
+// Lettering for the landmarks: 4 x 8 cells, each 8:1. Plain text only (no company logos). Transparent cells become free-standing letters.
+import { texImage } from './gl.js';
+const C = '"Avenir Next Condensed","DIN Condensed","sans-serif-condensed","Arial Narrow",sans-serif', S = 'Georgia,"Noto Serif",serif', B = '"Helvetica Neue",Roboto,Arial,sans-serif', H = '"Marker Felt","Chalkboard SE","casual","Comic Sans MS",cursive', TR = '"Trajan Pro","Copperplate",Georgia,"Noto Serif",serif';
+// [text, aspect it is stretched to, background or null, ink, outline or null, font, second line]
+const L = [
+  ['WELCOME TO CABANATUAN CITY', 12, '#13808a', '#fff', '#07474d', B], ['MARAMING SALAMAT PO', 12, '#13808a', '#fff', '#07474d', B], ['PLAZA LUCERO', 10.2, null, '#3a2a18', null, TR], ['SAINT NICHOLAS OF TOLENTINE CATHEDRAL', 15, null, '#5a3a1c', null, TR],
+  ['BENEDICTUM NOMEN IESU SACRATISSIMUM', 8.2, '#d6d3c8', '#6a5a3c', null, TR], ['SM CITY CABANATUAN', 8, null, '#fff', null, B], ['MEGACENTER', 8, null, '#1a3f9c', '#fff', B], ['ROBINSONS TOWNVILLE', 8, null, '#fff', null, B],
+  ['NE PACIFIC MALL', 8, null, '#fff', '#7a1a10', B], ['WALTERMART', 8, null, '#e4204c', '#fff', B], ['NE MALL', 8, null, '#fff', null, B], ['CABANATUAN CITY HALL', 15, null, '#1d5c36', null, TR],
+  ['DR. PAULINO J. GARCIA MEMORIAL HOSPITAL', 12.5, '#f4f7f8', '#0a7a52', null, B], ['PAMILIHANG PANLUNGSOD', 16, '#1e6e50', '#fff', '#0a3324', C], ['SANGITAN MARKET', 16, '#1e6e50', '#ffe03d', '#0a3324', C], ['CABANATUAN CITY CENTRAL TRANSPORT TERMINAL', 18, '#1e5a96', '#fff', null, B],
+  ['CABANATUAN', 8.2, '#f0e6cc', '#3a2a18', null, S, 'PHILIPPINE NATIONAL RAILWAYS • EST. 1905'], ['CABANATUAN AMERICAN MEMORIAL', 10, null, '#5b5a50', null, TR], ['WESLEYAN UNIVERSITY-PHILIPPINES', 9.5, null, '#ffe9a8', '#5a0f1a', S], ['FREEDOM PARK', 8.2, null, '#1c4fa8', null, B],
+  ['PROVINCIAL CAPITOL', 15, null, '#6a5a3c', null, TR], ['BAGONG BUKAS! UNLI-AIRCON, LIBRE TAMBAY', 4, '#ffd21f', '#c4120c', '#fff', C], ['EMERGENCY', 12.5, '#d81e2c', '#fff', null, B], ['MIDNIGHT SALE • TRAPIK HANGGANG BUKAS', 4, '#1667c7', '#fff', '#0a3266', C],
+  ['BAWAL MAG-TRICYCLE SA LOOB (OO, IKAW)', 4, '#111', '#ffe03d', null, C], ['I ♥ CABANATUAN', 7, null, '#e4002b', '#fff', B], ['TRICYCLE CAPITAL', 5.6, null, '#b3150f', null, B, 'OF THE PHILIPPINES'], ['CABANATUAN WATER', 4, null, '#1a4f8c', null, B, 'TUBIG PARA SA LAHAT']];
+export function landTexture(w = 4096) {
+  const c = document.createElement('canvas'), h = w / 4; c.width = w; c.height = h; const g = c.getContext('2d'), cw = w / 4, ch = h / 8; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  L.forEach(([t, asp, bg, ink, ol, f, t2], i) => { const x = (i & 3) * cw, y = (i >> 2) * ch; g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.translate(x, y); const VH = cw / asp; g.scale(1, ch / VH); // draw in a virtual box with the real proportions
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, cw, VH); } else { g.fillStyle = ink; g.globalAlpha = 1 / 255; g.fillRect(0, 0, cw, VH); g.globalAlpha = 1; } const put = (s, cy, max, W2) => { let px = max; g.font = `800 ${px}px ${f}`; const m = g.measureText(s).width; if (m > W2) px *= W2 / m; g.font = `800 ${px}px ${f}`; if (ol) { g.strokeStyle = ol; g.lineWidth = px * .16; g.strokeText(s, cw / 2, cy); } g.fillStyle = ink; g.fillText(s, cw / 2, cy); };
+    if (asp <= 4.1 && !t2) { const k = t.split(/ • |! |, | \(/), a = k[0] + (t.includes('! ') ? '!' : ''), b = t.slice(k[0].length).replace(/^[ •!,]+/, ''); put(a, VH * .34, VH * .42, cw * .92); put(b, VH * .72, VH * .24, cw * .92); } else if (t2) { put(t, VH * .38, VH * .58, cw * .94); put(t2, VH * .80, VH * .22, cw * .9); } else put(t, VH * .53, VH * .84, cw * .965); g.restore(); });
+  return texImage(c, { flip: true, srgb: true, aniso: 8 });
+}
